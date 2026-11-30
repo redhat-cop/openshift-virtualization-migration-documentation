@@ -140,16 +140,16 @@ To configure your developer sandbox perform the following steps:
 * Commit messages should start with one of the options below, followed by the GitHub Issue number when available and a short description of the change. See the structure and example below:
 
 ```
-<type>: [GH-<number>] <short summary>
+<type>: [GITHUB_ISSUE_NUMBER] <short summary>
     │        |         │
     │        |         └─⫸ Summary in present tense. Not capitalized. No period at the end.
     |        |
-    |        └─⫸ GitHub issue number, prefixed with GH-
+    |        └─⫸ GitHub Issue number
     │
     └─⫸ Commit Type: feat | fix | perf | build | chore | ci | docs | style | refactor | test
 
 Example: 
-Fix: GH-205 Add argument_specs to migration_targets role
+Fix: 205 Add argument_specs to migration_targets role
 ```
 
 * Often there are times when multiple commits are needed to test different ways of doing something, and in this case the prefix ‘test:’ can be used. This is done to exclude these commits from changelog consideration. The assumption here is that the intent of the change has or will be captured in another commit using the standard prefixes.

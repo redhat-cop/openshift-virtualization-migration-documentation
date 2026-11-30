@@ -84,7 +84,7 @@ Use this to plan the migration. Disk size, network, and how complete the platfor
 
 | Guest prep + wave + migrate
 | ~60–90 min
-| Power off (cold), one-VM plan, start the migration → **Succeeded**.
+| Power off (cold), one-VM plan, MTV **Start** → **Succeeded**.
 
 | Validate + feedback
 | ~30 min
@@ -110,7 +110,7 @@ Complete these in order. Do not skip Gate 0.
 * **Source:** VMware vSphere via **vCenter** or a **standalone ESXi** host (MTV 2.6+ supports Endpoint type **ESXi** / `settings.sdkEndpoint: esxi`). You need one RHEL or Windows VM you may power off for a cold plan. If you only reach the hypervisor through a bastion, run Gate 0 `oc`/`curl` checks from that bastion (or any host that can reach the OpenShift API, AAP, and the ESXi/vCenter SDK URL).
 * **VDDK:** Build and set a VDDK init image on the VMware provider before the first cold plan (xref:journey:configure-inventory.adoc[Configure the inventory] — `vddk.image`). Without it, cold copy on standalone ESXi often fails in **ConvertGuest** (`nbdkit` / HTTP range not supported), and `skipGuestConversion` still requires VDDK for raw copy. Use an image **you** are entitled to build.
 * **Destination:** OpenShift cluster with OpenShift Virtualization and MTV already installed. Confirm `oc whoami --show-server` is **that** cluster — not a leftover workshop kubeconfig on your laptop.
-* **Automation:** Ansible Automation Platform 2.5+ available (existing or deployed as part of prepare).
+* **Automation:** Ansible Automation Platform available (existing or deployed as part of prepare). On AAP 2.5+, the controller REST API is under `/api/controller/v2/` (not `/api/v2/`).
 
 Version floors we have tested against (confirm these on the target platform so you avoid known incompatibilities):
 
@@ -135,25 +135,21 @@ On vSphere, note the VM name (and folder/path if you will identify it that way).
 
 == Gate 0 — ready for Migration Factory?
 
-Pass **every** checkbox before you continue. If any item fails, stop, fix it, and re-check. Do not seed to paper over a missing operator. This gate matches xref:journey:validate-environment.adoc[Validate your environment]; the commands below are a CLI path to the same checks.
+Pass **every** item before you continue. If any item fails, stop, fix it, and re-check. Do not seed to paper over a missing operator. This gate matches xref:journey:validate-environment.adoc[Validate your environment]; the commands below are a CLI path to the same checks.
 
 === Checklist
 
-ifdef::backend-html5[]
-On the web page, mark each item as you complete it. The browser saves these checks until you clear them.
-endif::[]
-
 Platform (do these first; no inventory file required yet):
 
-* [ ] `oc` reaches the **destination** cluster (correct context / API URL)
-* [ ] OpenShift Virtualization operator Succeeded; VM APIs exist
-* [ ] MTV operator Succeeded; *Migration* section appears in the OpenShift console
-* [ ] If AAP is already installed, you can log in (the URL you will put in the inventory as `aap_hostname`). If AAP is not installed yet, deploy it first, then complete this check.
-* [ ] Execution environment pull works for the Migration Factory EE image (laptop Podman **or** AAP registry credential)
+* `oc` reaches the **destination** cluster (correct context / API URL)
+* OpenShift Virtualization operator Succeeded; VM APIs exist
+* MTV operator Succeeded; *Migration* section appears in the OpenShift console
+* You can log in to AAP (the URL you will put in the inventory as `aap_hostname`)
+* Execution environment pull works for the Migration Factory EE image (laptop Podman **or** AAP registry credential)
 
 After xref:journey:configure-inventory.adoc[Building your inventory]:
 
-* [ ] Inventory has the three groups, no leftover `changeme`, and `vm_sources` names match hosts
+* Inventory has the three groups, no leftover `changeme`, and `vm_sources` names match hosts
 
 === How to check each item
 
@@ -343,12 +339,11 @@ image::aap-launch-mtv-plans.png[MTV plan verify-aap-cold-00 Ready for migration 
 Survey `source_name` / `target_name` are inventory host names. Provider and map names in `mtv_plans_migration_request` are MTV names. See the wave page if those disagree.
 ====
 
-=== 6. Start the migration
+=== 6. Start the migration in MTV
 
 . xref:journey:execute-migration.adoc[Migrating VMs]
-. Start the Ready plan in either of these ways. Cold finishes in that run (no separate cutover). Warm plans begin precopy; cutover is a later action.
-.. In the OpenShift console, open the **Ready** plan and click **Start**.
-.. Or launch **OpenShift Virtualization Migration - MTV Migrate** with `source_name`, `target_name`, `mtv_migrate_plan_name`, and `mtv_migrate_plan_namespace`. Attach Source + Target credentials. The job creates the Migration from the Ready plan. Set `mtv_migrate_verify_complete: true` if you want the job to wait until the migration finishes.
+. In the OpenShift console, open the **Ready** plan → **Start**. That creates the Migration CR and copies disks. Cold finishes in the same run (no separate cutover).
+. Optional: launch **OpenShift Virtualization Migration - MTV Migrate** with `source_name`, `target_name`, `mtv_migrate_plan_name`, and `mtv_migrate_plan_namespace`. Attach Source + Target credentials. Treat console **Start** as the cutover you rely on for this guide; confirm in the job log whether your collection version also creates the Migration CR.
 
 // Screenshot slot qs-05 — replace file: v2/modules/appendix/images/console-start-migration-plan.png
 image::console-start-migration-plan.png[Migration plans list with Start on Ready cold plan]
@@ -399,14 +394,14 @@ Record what you ran and the result. If ping fails, fix network map / NAD / firew
 
 == Complete when
 
-* [ ] Gate 0 passed before seed
-* [ ] AAP jobs **Successful** for **MTV Provider**, **MTV Maps**, and **MTV Plans** (visible under *Jobs*)
-* [ ] Migration started from the OpenShift console or from the AAP **MTV Migrate** template
-* [ ] One VMware VM (RHEL or Windows) cold-migrated via MTV + AAP + Migration Factory
-* [ ] MTV plan **Succeeded**
-* [ ] VM **Running** on OpenShift Virtualization with an IP
-* [ ] Ping succeeded
-* [ ] App check done (your definition), or documented that ping was enough for this sitting
+* Gate 0 passed before seed
+* AAP jobs **Successful** for **MTV Provider**, **MTV Maps**, and **MTV Plans** (visible under *Jobs*)
+* Plan **Start**ed from the OpenShift console (not the AAP Migrate template)
+* One VMware VM (RHEL or Windows) cold-migrated via MTV + AAP + Migration Factory
+* MTV plan **Succeeded**
+* VM **Running** on OpenShift Virtualization with an IP
+* Ping succeeded
+* App check done (your definition), or documented that ping was enough for this sitting
 
 == Troubleshooting
 
@@ -460,8 +455,8 @@ Work the symptom that matches, then use the linked journey page for the detailed
 
 === AAP Migrate job green but disks never move
 
-. Confirm `mtv_migrate_plan_name` and `mtv_migrate_plan_namespace` match the Ready plan. Missing values prevent the job from creating the Migration.
-. Confirm the plan was **Ready** before the job ran.
+. Confirm you already **Start**ed the Ready plan in the OpenShift console (*Migration* → *Plans for virtualization*), or that your collection’s Migrate playbook creates a Migration CR (check the job stdout).
+. If the launch form asks for `mtv_migrate_plan_name` / `mtv_migrate_plan_namespace`, set them to the Plan you created; missing vars prevent the job from starting.
 . See xref:journey:execute-migration.adoc[Migrating VMs].
 
 === Plan Succeeded but VM missing or wrong project

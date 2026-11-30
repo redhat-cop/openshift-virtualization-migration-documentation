@@ -54,7 +54,7 @@ After a successful run, AAP has at least:
 * **OpenShift Virtualization Migration - MTV Provider**
 * **OpenShift Virtualization Migration - MTV Maps**
 * **OpenShift Virtualization Migration - MTV Plans**
-* **OpenShift Virtualization Migration - MTV Migrate** — starts a Ready plan. See xref:execute-migration.adoc[Migrating VMs].
+* **OpenShift Virtualization Migration - MTV Migrate** — does not start VMs. See xref:execute-migration.adoc[Migrating VMs].
 
 Surveys ask for `source_name` and `target_name` (inventory host names).
 

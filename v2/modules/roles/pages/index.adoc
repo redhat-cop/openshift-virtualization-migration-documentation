@@ -32,4 +32,4 @@ After seed, you run these roles as AAP job templates.
 | Create a long-lived OpenShift service account token for AAP.
 |===
 
-The seeded **Migrate** template starts a Ready plan by creating the Migration. You can also start the plan in the OpenShift console; see xref:journey:execute-migration.adoc[Migrating VMs].
+The seeded **Migrate** template does not start migrations. Start plans in the OpenShift console; see xref:journey:execute-migration.adoc[Migrating VMs].
