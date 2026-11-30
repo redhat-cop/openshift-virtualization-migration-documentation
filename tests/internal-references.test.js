@@ -2,6 +2,7 @@
 
 const { describe, it } = require('node:test')
 const assert = require('node:assert/strict')
+const { execFileSync } = require('node:child_process')
 const fs = require('node:fs')
 const path = require('node:path')
 
@@ -88,21 +89,12 @@ describe('public docs omit internal tool and lab-host references', () => {
     assert.ok(prereqs.split('\n').some((line) => line.trim() === 'podman login quay.io/redhat-cop'))
   })
 
-  it('publishes placeholder lab hosts and keeps the RHDP workshop', () => {
-    const example = read('utilities/quick-start-lab/lab.env.example')
-    assert.match(example, /BASTION_HOST=bastion\.example\.com/)
-    assert.match(example, /VMWARE_HOST=esxi\.example\.com/)
-    assert.doesNotMatch(example, /EE_LAB_IMAGE=./)
-    assert.match(example, /^AAP_EXECUTION_ENVIRONMENT_ID=$/m)
-    assert.match(example, /^AAP_REGISTRY_CREDENTIAL_ID=$/m)
-
-    const script = read('utilities/quick-start-lab/build-v2-lab-ee.sh')
-    assert.match(script, /\$\{AAP_EXECUTION_ENVIRONMENT_ID\}/)
-    assert.match(script, /\$\{AAP_REGISTRY_CREDENTIAL_ID\}/)
-    assert.doesNotMatch(script, /execution_environments\/\d/)
-    assert.doesNotMatch(script, /"credential":\d/)
-    assert.doesNotMatch(script, /:-\d/)
-
+  it('keeps the RHDP workshop and does not ship lab helper scripts', () => {
+    const tracked = execFileSync('git', ['ls-files', 'utilities/quick-start-lab'], {
+      cwd: repoRoot,
+      encoding: 'utf8'
+    })
+    assert.equal(tracked, '')
     assert.ok(fs.existsSync(path.join(repoRoot, 'v2/modules/journey/pages/setup-rhdp.adoc')))
     assert.match(
       read('guides/modules/rhdp/pages/sub-pages/custom-inventory.adoc'),

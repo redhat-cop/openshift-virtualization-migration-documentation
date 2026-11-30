@@ -9,7 +9,7 @@ After a successful run, AAP has at least these templates (surveys ask for invent
 * **OpenShift Virtualization Migration - MTV Provider**
 * **OpenShift Virtualization Migration - MTV Maps**
 * **OpenShift Virtualization Migration - MTV Plans**
-* **OpenShift Virtualization Migration - Migrate** — does not start migrations; see xref:journey:execute-migration.adoc[Migrating VMs].
+* **OpenShift Virtualization Migration - Migrate** — starts a Ready plan; see xref:journey:execute-migration.adoc[Migrating VMs].
 
 `migration_aap` is the controller connection and is **not** copied into the AAP inventory. `vm_sources` and `migration_clusters` are.
 

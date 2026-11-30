@@ -39,14 +39,17 @@ migration_aap:
       aap_project_scm_branch: v2
 ----
 
-Token instead of a password (preferred on **AAP 2.5+** / platform gateway — mint via `POST /api/gateway/v1/tokens/`; `/api/v2/tokens/` returns 404):
+Token instead of a password (preferred on **AAP 2.5+**). Create the token as described in xref:seed-aap.adoc[Seeding Ansible Automation Platform], then set `aap_token` on the `migration_aap` group:
 
 .migration_aap — token
 [source,yaml]
 ----
+migration_aap:
+  vars:
+    aap_token: changeme
+  hosts:
     aap-instance:
       aap_hostname: https://aap.example.com
-      aap_token: changeme
       aap_validate_certs: true
       aap_project_scm_branch: v2
 ----
