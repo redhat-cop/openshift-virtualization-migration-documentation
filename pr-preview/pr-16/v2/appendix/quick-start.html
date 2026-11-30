@@ -6,7 +6,7 @@
     <title>Quick start: first migration :: Ansible for OpenShift Virtualization Migration Documentation</title>
     <link rel="prev" href="../journey/setup-rhdp.html">
     <link rel="next" href="../roles/index.html">
-    <meta name="description" content="Field run sheet for a Services Consultant — first VMware to OpenShift Virtualization migration with Migration Factory in about four hours (RHEL or Windows).">
+    <meta name="description" content="Field run sheet for a new user — first VMware to OpenShift Virtualization migration with Migration Factory in about four hours (RHEL or Windows).">
     <meta name="generator" content="Antora 3.1.15">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -513,7 +513,7 @@
   <button type="button" class="export-pdf-button" onclick="exportDocPdf()">Export PDF</button>
 </p>
 <div class="paragraph">
-<p>This page is a <strong>run sheet</strong> for a Services Consultant on a <strong>customer bring-your-own</strong> environment. Target: finish your first Migration Factory sitting in about <strong>four hours</strong>, including environment setup. It is not a second copy of the journey — follow the steps here; open the linked journey pages when you need the full procedure.</p>
+<p>This page is a <strong>run sheet</strong> for a new user on a <strong>bring-your-own</strong> environment. Target: finish your first Migration Factory sitting in about <strong>four hours</strong>, including environment setup. It is not a second copy of the journey — follow the steps here; open the linked journey pages when you need the full procedure.</p>
 </div>
 </div>
 </div>
@@ -541,7 +541,7 @@
 <div class="ulist">
 <ul>
 <li>
-<p>Confirm the customer environment is ready for Migration Factory (Gate 0).</p>
+<p>Confirm the target environment is ready for Migration Factory (Gate 0).</p>
 </li>
 <li>
 <p>Stand up Migration Factory on that environment (inventory → validate → seed).</p>
@@ -560,7 +560,7 @@
 <h2 id="which-guest-and-plan-type"><a class="anchor" href="#which-guest-and-plan-type"></a>Which guest and plan type?</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Migration Factory and MTV support more than one guest OS and plan type. For a <strong>first</strong> sitting, use a <strong>cold</strong> plan (source powered off). Cold finishes in one MTV <strong>Start</strong> and is easier to reason about than warm (precopy + later cutover).</p>
+<p>Migration Factory and MTV support more than one guest OS and plan type. For a <strong>first</strong> sitting, use a <strong>cold</strong> plan (source powered off). Cold finishes in one MTV <strong>Migration</strong> and is easier to reason about than warm (precopy + later cutover).</p>
 </div>
 <div class="paragraph">
 <p>Pick <strong>one</strong> of these recommended first paths:</p>
@@ -629,7 +629,7 @@
 <h2 id="estimated-duration-4-hours"><a class="anchor" href="#estimated-duration-4-hours"></a>Estimated duration (~4 hours)</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Use this to plan the engagement. Disk size, network, and how complete the platform already is will move the clock; Gate 0 failures usually cost more than the migration itself.</p>
+<p>Use this to plan the migration. Disk size, network, and how complete the platform already is will move the clock; Gate 0 failures usually cost more than the migration itself.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -663,7 +663,7 @@
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Guest prep + wave + migrate</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">~60–90 min</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Power off (cold), one-VM plan, MTV <strong>Start</strong> → <strong>Succeeded</strong>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Power off (cold), one-VM plan, start the migration → <strong>Succeeded</strong>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Validate + feedback</p></td>
@@ -713,10 +713,10 @@
 <div class="ulist">
 <ul>
 <li>
-<p><strong>Audience:</strong> Services Consultant; OpenShift Virtualization basics; may be new to AAP and MTV.</p>
+<p><strong>Audience:</strong> New user; OpenShift Virtualization basics; may be new to AAP and MTV.</p>
 </li>
 <li>
-<p><strong>Environment:</strong> Customer BYO (no shared lab for this guide).</p>
+<p><strong>Environment:</strong> Bring your own (no shared lab for this guide).</p>
 </li>
 <li>
 <p><strong>Source:</strong> VMware vSphere via <strong>vCenter</strong> or a <strong>standalone ESXi</strong> host (MTV 2.6+ supports Endpoint type <strong>ESXi</strong> / <code>settings.sdkEndpoint: esxi</code>). You need one RHEL or Windows VM you may power off for a cold plan. If you only reach the hypervisor through a bastion, run Gate 0 <code>oc</code>/<code>curl</code> checks from that bastion (or any host that can reach the OpenShift API, AAP, and the ESXi/vCenter SDK URL).</p>
@@ -728,12 +728,12 @@
 <p><strong>Destination:</strong> OpenShift cluster with OpenShift Virtualization and MTV already installed. Confirm <code>oc whoami --show-server</code> is <strong>that</strong> cluster — not a leftover workshop kubeconfig on your laptop.</p>
 </li>
 <li>
-<p><strong>Automation:</strong> Ansible Automation Platform available (existing or deployed as part of prepare). On AAP 2.5+, the controller REST API is under <code>/api/controller/v2/</code> (not <code>/api/v2/</code>).</p>
+<p><strong>Automation:</strong> Ansible Automation Platform 2.5+ available (existing or deployed as part of prepare).</p>
 </li>
 </ul>
 </div>
 <div class="paragraph">
-<p>Version floors we have tested against (confirm these on the customer platform so you avoid known incompatibilities):</p>
+<p>Version floors we have tested against (confirm these on the target platform so you avoid known incompatibilities):</p>
 </div>
 <div class="ulist">
 <ul>
@@ -774,7 +774,7 @@
 <p>Can answer <strong>ping</strong> from a host you will use after cutover (or will after you start it on OpenShift Virtualization).</p>
 </li>
 <li>
-<p>Has an <strong>app check</strong> you can describe if ping alone is not enough for the customer (HTTP URL, Windows service name, SSH command, and so on).</p>
+<p>Has an <strong>app check</strong> you can describe if ping alone is not enough to verify migration success (HTTP URL, Windows service name, SSH command, and so on).</p>
 </li>
 <li>
 <p>Is not the only path to a critical production service for this sitting.</p>
@@ -795,7 +795,7 @@
 <div class="sect2">
 <h3 id="checklist"><a class="anchor" href="#checklist"></a>Checklist</h3>
 <div class="paragraph">
-<p>On the web page, mark each item as you complete it. Your checks stay in this browser until you clear them.</p>
+<p>On the web page, mark each item as you complete it. The browser saves these checks until you clear them.</p>
 </div>
 <div class="paragraph">
 <p>Platform (do these first; no inventory file required yet):</p>
@@ -809,10 +809,10 @@
 <p><i class="fa fa-square-o"></i> OpenShift Virtualization operator Succeeded; VM APIs exist</p>
 </li>
 <li>
-<p><i class="fa fa-square-o"></i> MTV operator Succeeded; <strong>Migration</strong> appears in the OpenShift console</p>
+<p><i class="fa fa-square-o"></i> MTV operator Succeeded; <strong>Migration</strong> section appears in the OpenShift console</p>
 </li>
 <li>
-<p><i class="fa fa-square-o"></i> You can log in to AAP (URL you will put in the inventory as <code>aap_hostname</code>)</p>
+<p><i class="fa fa-square-o"></i> If AAP is already installed, you can log in (the URL you will put in the inventory as <code>aap_hostname</code>). If AAP is not installed yet, deploy it first, then complete this check.</p>
 </li>
 <li>
 <p><i class="fa fa-square-o"></i> Execution environment pull works for the Migration Factory EE image (laptop Podman <strong>or</strong> AAP registry credential)</p>
@@ -835,7 +835,7 @@
 <div class="sect3">
 <h4 id="openshift-api-and-context"><a class="anchor" href="#openshift-api-and-context"></a>OpenShift API and context</h4>
 <div class="paragraph">
-<p>Confirm you are talking to the customer destination before any operator checks:</p>
+<p>Confirm you are talking to the appropriate OpenShift cluster before performing any operator checks:</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -844,13 +844,13 @@ oc whoami --show-server</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>Expect a successful identity and an API URL for <strong>this</strong> engagement. If DNS fails, the request times out, or the URL is a leftover workshop/sandbox, fix kubeconfig / <code>oc login</code> and stop — do not interpret empty <code>oc get csv</code> greps as “operators missing.”</p>
+<p>Expect a successful identity and an API URL for this environment. If DNS fails, the request times out, or the URL is a leftover workshop/sandbox, fix kubeconfig / <code>oc login</code> and stop.</p>
 </div>
 </div>
 <div class="sect3">
 <h4 id="openshift-virtualization"><a class="anchor" href="#openshift-virtualization"></a>OpenShift Virtualization</h4>
 <div class="paragraph">
-<p>Logged in to the destination cluster:</p>
+<p>On the destination cluster, confirm the OpenShift Virtualization operator. An empty result means the operator is missing only after the cluster check above succeeded:</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -990,10 +990,10 @@ podman pull quay.io/redhat-cop/openshift-virtualization-migration-ee:latest</cod
 <p>Put Quay pull credentials on the <code>migration_aap</code> host as <code>aap_execution_environment_username</code> / <code>aap_execution_environment_password</code>. Pull credentials are required and are not published in this documentation.</p>
 </li>
 <li>
-<p>On <strong>AAP 2.5+</strong>, mint a gateway token and set <code>aap_token</code> on <code>migration_aap</code> (do not rely on <code>/api/v2/tokens/</code> — it 404s). See <a href="../journey/seed-aap.html" class="xref page">Seeding Ansible Automation Platform</a>.</p>
+<p>On <strong>AAP 2.5+</strong>, set <code>aap_token</code> on the <code>migration_aap</code> group (do not rely on <code>/api/v2/tokens/</code> — it 404s). See <a href="../journey/seed-aap.html" class="xref page">Seeding Ansible Automation Platform</a>.</p>
 </li>
 <li>
-<p>Run the seed playbook from a host that reaches AAP (bastion is fine). If <code>EE:latest</code> lacks <code>vmf_seed_aap</code>, mount the <strong>v2</strong> git checkout into the EE as shown on the seed page.</p>
+<p>Run the seed playbook from a host that reaches AAP. The execution environment includes the v2 collection.</p>
 </li>
 <li>
 <p>In AAP, confirm the Migration Factory templates exist:
@@ -1009,41 +1009,11 @@ podman pull quay.io/redhat-cop/openshift-virtualization-migration-ee:latest</cod
 <img src="_images/aap-templates-after-seed.png" alt="AAP Templates after seed showing Migration Factory job templates">
 </div>
 </div>
-<div class="admonitionblock tip">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-tip" title="Tip"></i>
-</td>
-<td class="content">
-<div class="title">Lab helper</div>
-<div class="paragraph">
-<p>From this documentation repository, after <code>lab.env</code> is filled: <code>SEED_AAP=1 ./utilities/quick-start-lab/bootstrap.sh</code> (or <code>./seed-aap.sh</code> on the bastion workdir). Helpers accelerate Gate 0 + seed; they do not replace this run sheet.</p>
-</div>
-</td>
-</tr>
-</table>
-</div>
 </div>
 <div class="sect2">
 <h3 id="3-providers-and-maps-aap-job-templates"><a class="anchor" href="#3-providers-and-maps-aap-job-templates"></a>3. Providers and maps (AAP job templates)</h3>
 <div class="paragraph">
-<p>After seed, run these steps from <strong>AAP</strong> (<strong>Automation Execution</strong> → <strong>Templates</strong>). The Quick Start sitting is proven by <strong>successful AAP jobs</strong> (Provider → Maps → Plans) plus MTV <strong>Start</strong>. Lab validation also confirmed <code>ansible-navigator</code> can create Plans when the v2 collection is mounted into the EE, but that is a debug/bootstrap path — do not skip AAP for the consultant run sheet.</p>
-</div>
-<div class="admonitionblock important">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-important" title="Important"></i>
-</td>
-<td class="content">
-<div class="title">Execution environment must include the v2 roles</div>
-<div class="paragraph">
-<p><code>quay.io/redhat-cop/openshift-virtualization-migration-ee:latest</code> may ship an older collection <strong>without</strong> <code>mtv_provider</code> / <code>mtv_maps</code> / <code>mtv_plans</code>. Before the first Provider launch, confirm the EE used by the Migration Factory templates can resolve those roles (or rebuild/point the AAP execution environment at an image that includes the <strong>v2</strong> collection). If a Provider job fails with <code>role &#8230;&#8203; mtv_provider was not found</code>, fix the EE first.</p>
-</div>
-</td>
-</tr>
-</table>
+<p>After seed, run these steps from <strong>AAP</strong> (<strong>Automation Execution</strong> → <strong>Templates</strong>). The quick start is proven by <strong>successful AAP jobs</strong> (Provider → Maps → Plans) plus a started migration.</p>
 </div>
 <div class="olist arabic">
 <ol class="arabic">
@@ -1178,17 +1148,24 @@ mtv_plans_migration_request:
 </div>
 </div>
 <div class="sect2">
-<h3 id="6-start-the-migration-in-mtv"><a class="anchor" href="#6-start-the-migration-in-mtv"></a>6. Start the migration in MTV</h3>
+<h3 id="6-start-the-migration"><a class="anchor" href="#6-start-the-migration"></a>6. Start the migration</h3>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
 <p><a href="../journey/execute-migration.html" class="xref page">Migrating VMs</a></p>
 </li>
 <li>
-<p>In the OpenShift console, open the <strong>Ready</strong> plan → <strong>Start</strong>. That creates the Migration CR and copies disks. Cold finishes in the same run (no separate cutover).</p>
+<p>Start the Ready plan in either of these ways. Cold finishes in that run (no separate cutover). Warm plans begin precopy; cutover is a later action.</p>
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
+<li>
+<p>In the OpenShift console, open the <strong>Ready</strong> plan and click <strong>Start</strong>.</p>
 </li>
 <li>
-<p>Optional: launch <strong>OpenShift Virtualization Migration - MTV Migrate</strong> with <code>source_name</code>, <code>target_name</code>, <code>mtv_migrate_plan_name</code>, and <code>mtv_migrate_plan_namespace</code>. Attach Source + Target credentials. Treat console <strong>Start</strong> as the cutover you rely on for this guide; confirm in the job log whether your collection version also creates the Migration CR.</p>
+<p>Or launch <strong>OpenShift Virtualization Migration - MTV Migrate</strong> with <code>source_name</code>, <code>target_name</code>, <code>mtv_migrate_plan_name</code>, and <code>mtv_migrate_plan_namespace</code>. Attach Source + Target credentials. The job creates the Migration from the Ready plan. Set <code>mtv_migrate_verify_complete: true</code> if you want the job to wait until the migration finishes.</p>
+</li>
+</ol>
+</div>
 </li>
 </ol>
 </div>
@@ -1255,7 +1232,7 @@ ping -c 3 &lt;guest-ip&gt;</code></pre>
 </div>
 </li>
 <li>
-<p><strong>App check:</strong> if ping is enough for this engagement, you are done with validation. If the customer needs proof the workload is up, run an app check <strong>you define</strong> for that VM — for example:</p>
+<p><strong>App check:</strong> if ping is enough, you are done with validation. If there is a need for further proof the workload is up, run an app check <strong>you define</strong> for that VM — for example:</p>
 <div class="openblock">
 <div class="content">
 <div class="ulist">
@@ -1267,7 +1244,7 @@ ping -c 3 &lt;guest-ip&gt;</code></pre>
 <p>Windows: RDP or WinRM reachability, or confirm a named service is running inside the guest.</p>
 </li>
 <li>
-<p>Any guest: the customer&#8217;s own smoke test written down before you start the plan.</p>
+<p>Any guest: a smoke test (if provided) is written down before you start the plan.</p>
 </li>
 </ul>
 </div>
@@ -1285,7 +1262,7 @@ ping -c 3 &lt;guest-ip&gt;</code></pre>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p><a href="../journey/close-migration-wave.html" class="xref page">Closing the migration wave</a> and <a href="../journey/archive-plan.html" class="xref page">Archiving the plan</a> when the customer process requires it.</p>
+<p><a href="../journey/close-migration-wave.html" class="xref page">Closing the migration wave</a> and <a href="../journey/archive-plan.html" class="xref page">Archiving the plan</a> when the migration process requires it.</p>
 </li>
 </ol>
 </div>
@@ -1293,7 +1270,7 @@ ping -c 3 &lt;guest-ip&gt;</code></pre>
 </div>
 </div>
 <div class="sect1">
-<h2 id="done-when"><a class="anchor" href="#done-when"></a>Done when</h2>
+<h2 id="complete-when"><a class="anchor" href="#complete-when"></a>Complete when</h2>
 <div class="sectionbody">
 <div class="ulist checklist">
 <ul class="checklist">
@@ -1304,7 +1281,7 @@ ping -c 3 &lt;guest-ip&gt;</code></pre>
 <p><i class="fa fa-square-o"></i> AAP jobs <strong>Successful</strong> for <strong>MTV Provider</strong>, <strong>MTV Maps</strong>, and <strong>MTV Plans</strong> (visible under <strong>Jobs</strong>)</p>
 </li>
 <li>
-<p><i class="fa fa-square-o"></i> Plan <strong>Start</strong>ed from the OpenShift console (not the AAP Migrate template)</p>
+<p><i class="fa fa-square-o"></i> Migration started from the OpenShift console or from the AAP <strong>MTV Migrate</strong> template</p>
 </li>
 <li>
 <p><i class="fa fa-square-o"></i> One VMware VM (RHEL or Windows) cold-migrated via MTV + AAP + Migration Factory</p>
@@ -1329,7 +1306,7 @@ ping -c 3 &lt;guest-ip&gt;</code></pre>
 <h2 id="troubleshooting"><a class="anchor" href="#troubleshooting"></a>Troubleshooting</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Work the symptom that matches, then use the linked journey page for the long procedure.</p>
+<p>Work the symptom that matches, then use the linked journey page for the detailed procedure.</p>
 </div>
 <div class="sect2">
 <h3 id="cannot-reach-the-openshift-api-wrong-cluster"><a class="anchor" href="#cannot-reach-the-openshift-api-wrong-cluster"></a>Cannot reach the OpenShift API / wrong cluster</h3>
@@ -1339,7 +1316,7 @@ ping -c 3 &lt;guest-ip&gt;</code></pre>
 <p>Run <code>oc whoami</code> and <code>oc whoami --show-server</code>.</p>
 </li>
 <li>
-<p>If you see DNS errors, timeouts, or a workshop/sandbox URL that is not this customer, <code>oc login</code> to the destination (or select the correct kube context) and re-check.</p>
+<p>If you see DNS errors, timeouts, or a workshop/sandbox URL that is not for this environment, <code>oc login</code> to the destination (or select the correct kube context) and re-check.</p>
 </li>
 <li>
 <p>Only then re-run the Gate 0 Virtualization and MTV commands. Empty greps on a dead API are not proof that operators are missing.</p>
@@ -1383,7 +1360,7 @@ ping -c 3 &lt;guest-ip&gt;</code></pre>
 <p><code>Failed to get token</code> / 404 — use gateway <code>aap_token</code> on AAP 2.5+ (<a href="../journey/seed-aap.html" class="xref page">Seeding Ansible Automation Platform</a>).</p>
 </li>
 <li>
-<p><code>vmf_seed_aap could not be found</code> — mount the v2 collection into the EE (same seed page).</p>
+<p><code>vmf_seed_aap could not be found</code> — run seed from the v2 checkout. The execution environment includes the v2 collection.</p>
 </li>
 <li>
 <p>Re-check inventory: no <code>changeme</code>, AAP URL and auth correct.</p>
@@ -1408,23 +1385,10 @@ ping -c 3 &lt;guest-ip&gt;</code></pre>
 <p>Confirm the AAP <strong>MTV Provider</strong> job used the right <code>source_name</code> / <code>target_name</code> inventory hosts and attached the Source + Target credentials.</p>
 </li>
 <li>
-<p>If the AAP job fails creating the provider secret with <code>secrets.forklift.konveyor</code> / webhook EOF, check <code>forklift-api</code> logs in <code>openshift-mtv</code>. On some MTV 5.0 builds the secret admitter <strong>panics</strong> (nil URL) when a labeled provider secret is created before the Provider CR exists — <code>failurePolicy: Ignore</code> is not enough because the API still returns 500. Backup and temporarily <strong>delete</strong> <code>validatingwebhookconfiguration/forklift-api-secrets</code>, re-launch <strong>MTV Provider</strong>, then restore the webhook from the backup.</p>
-</li>
-<li>
 <p>In MTV: <strong>Providers for virtualization</strong> — open the provider and read the status message (URL, credentials, VDDK).</p>
 </li>
 <li>
 <p>Fix inventory credentials or network path to vSphere, then re-launch the provider template. See <a href="../journey/create-providers.html" class="xref page">Configure providers</a>.</p>
-</li>
-</ol>
-</div>
-</div>
-<div class="sect2">
-<h3 id="aap-job-role-mtv_provider-mtv_maps-mtv_plans-not-found"><a class="anchor" href="#aap-job-role-mtv_provider-mtv_maps-mtv_plans-not-found"></a>AAP job: role mtv_provider / mtv_maps / mtv_plans not found</h3>
-<div class="olist arabic">
-<ol class="arabic">
-<li>
-<p>The Migration Factory execution environment image is older than the <strong>v2</strong> project playbooks. Point the AAP EE at an image that includes those roles (or rebuild the EE with the v2 collection) and re-launch.</p>
 </li>
 </ol>
 </div>
@@ -1465,7 +1429,7 @@ ping -c 3 &lt;guest-ip&gt;</code></pre>
 <p>Delete the failed Migration/Plan (and leftover PVCs in the target namespace if needed), power the source VM off again, recreate the cold plan, <strong>Start</strong> again.</p>
 </li>
 <li>
-<p>Customer-built VDDK tooling: <a href="https://github.com/redhat-cop/openshift-virtualization-vmware-vddk">openshift-virtualization-vmware-vddk</a>. Inventory shape: <a href="../journey/configure-inventory.html" class="xref page">Configure the inventory</a>.</p>
+<p>Build the VDDK image from tooling you are entitled to use: <a href="https://github.com/redhat-cop/openshift-virtualization-vmware-vddk">openshift-virtualization-vmware-vddk</a>. Inventory shape: <a href="../journey/configure-inventory.html" class="xref page">Configure the inventory</a>.</p>
 </li>
 </ol>
 </div>
@@ -1475,10 +1439,10 @@ ping -c 3 &lt;guest-ip&gt;</code></pre>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>Confirm you already <strong>Start</strong>ed the Ready plan in the OpenShift console (<strong>Migration</strong> → <strong>Plans for virtualization</strong>), or that your collection’s Migrate playbook creates a Migration CR (check the job stdout).</p>
+<p>Confirm <code>mtv_migrate_plan_name</code> and <code>mtv_migrate_plan_namespace</code> match the Ready plan. Missing values prevent the job from creating the Migration.</p>
 </li>
 <li>
-<p>If the launch form asks for <code>mtv_migrate_plan_name</code> / <code>mtv_migrate_plan_namespace</code>, set them to the Plan you created; missing vars prevent the job from starting.</p>
+<p>Confirm the plan was <strong>Ready</strong> before the job ran.</p>
 </li>
 <li>
 <p>See <a href="../journey/execute-migration.html" class="xref page">Migrating VMs</a>.</p>

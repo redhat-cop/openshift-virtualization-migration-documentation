@@ -542,18 +542,17 @@
 </div>
 </div>
 <div class="paragraph">
-<p>Put the returned <code>token</code> value on the <code>migration_aap</code> host as <code>aap_token</code> (and omit <code>aap_username</code> / <code>aap_password</code> for seed). See <a href="configure-inventory.html" class="xref page">Building your inventory</a>.</p>
+<p>Put the returned <code>token</code> value on the <code>migration_aap</code> group as <code>aap_token</code> (and omit <code>aap_username</code> / <code>aap_password</code> for seed). See <a href="configure-inventory.html" class="xref page">Building your inventory</a>.</p>
 </div>
 </div>
 <div class="sect2">
 <h3 id="run-the-seed-playbook"><a class="anchor" href="#run-the-seed-playbook"></a>Run the seed playbook</h3>
 <div class="paragraph">
-<p>From a host that can reach AAP (often a bastion), with Quay credentials available for the EE:</p>
+<p>From a host that can reach AAP, with Quay credentials available for the EE. The execution environment image includes the v2 collection.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell"># Clone v2 if the EE image still ships older playbook names
-git clone --branch v2 --depth 1 \
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">git clone --branch v2 --depth 1 \
   https://github.com/redhat-cop/openshift_virtualization_migration.git
 cd openshift_virtualization_migration
 
@@ -563,23 +562,11 @@ ansible-navigator run \
   --pp=missing \
   --eei=quay.io/redhat-cop/openshift-virtualization-migration-ee:latest \
   -m stdout \
-  --pae=false \
-  --eev "$(pwd):/usr/share/ansible/collections/ansible_collections/infra/openshift_virtualization_migration:Z"</code></pre>
+  --pae=false</code></pre>
 </div>
 </div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
 <div class="paragraph">
-<p><code>quay.io/redhat-cop/openshift-virtualization-migration-ee:latest</code> may still contain an older collection that does <strong>not</strong> expose <code>infra.openshift_virtualization_migration.vmf_seed_aap</code>. Mounting the <strong>v2</strong> git checkout over the collection path (as above) matches this documentation. Pull credentials for that EE image are required and are not published in this documentation — see <a href="migration-factory-prerequisites.html" class="xref page">Migration Factory prerequisites</a>.</p>
-</div>
-</td>
-</tr>
-</table>
+<p>Pull credentials for that EE image are required and are not published in this documentation — see <a href="migration-factory-prerequisites.html" class="xref page">Migration Factory prerequisites</a>.</p>
 </div>
 <div class="paragraph">
 <p>The playbook targets <code>migration_aap</code>.</p>
@@ -599,7 +586,7 @@ ansible-navigator run \
 <p><strong>OpenShift Virtualization Migration - MTV Plans</strong></p>
 </li>
 <li>
-<p><strong>OpenShift Virtualization Migration - MTV Migrate</strong> — does not start VMs. See <a href="execute-migration.html" class="xref page">Migrating VMs</a>.</p>
+<p><strong>OpenShift Virtualization Migration - MTV Migrate</strong> — starts a Ready plan. See <a href="execute-migration.html" class="xref page">Migrating VMs</a>.</p>
 </li>
 </ul>
 </div>
@@ -618,7 +605,7 @@ ansible-navigator run \
 <p><code>Failed to get token</code> / HTTP 404 — use a gateway <code>aap_token</code> (AAP 2.5+), not only username/password.</p>
 </li>
 <li>
-<p><code>playbook &#8230;&#8203; vmf_seed_aap could not be found</code> — mount the v2 collection into the EE as shown above (or use an EE that already includes v2).</p>
+<p><code>playbook &#8230;&#8203; vmf_seed_aap could not be found</code> — run the command from the v2 checkout. The execution environment image includes the v2 collection.</p>
 </li>
 <li>
 <p><code>changeme</code> still in the inventory — fix <a href="configure-inventory.html" class="xref page">Building your inventory</a> and run the <strong>same</strong> playbook.</p>

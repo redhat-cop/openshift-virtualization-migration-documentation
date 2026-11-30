@@ -571,14 +571,17 @@
 </div>
 </div>
 <div class="paragraph">
-<p>Token instead of a password (preferred on <strong>AAP 2.5+</strong> / platform gateway — mint via <code>POST /api/gateway/v1/tokens/</code>; <code>/api/v2/tokens/</code> returns 404):</p>
+<p>Token instead of a password (preferred on <strong>AAP 2.5+</strong>). Create the token as described in <a href="seed-aap.html" class="xref page">Seeding Ansible Automation Platform</a>, then set <code>aap_token</code> on the <code>migration_aap</code> group:</p>
 </div>
 <div class="listingblock">
 <div class="title">migration_aap — token</div>
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">    aap-instance:
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">migration_aap:
+  vars:
+    aap_token: changeme
+  hosts:
+    aap-instance:
       aap_hostname: https://aap.example.com
-      aap_token: changeme
       aap_validate_certs: true
       aap_project_scm_branch: v2</code></pre>
 </div>

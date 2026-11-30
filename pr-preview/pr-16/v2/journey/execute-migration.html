@@ -516,10 +516,17 @@
 <p>When you are done, the plan status is <strong>Running</strong>, then <strong>Succeeded</strong>. Creating a plan does not start it.</p>
 </div>
 <div class="paragraph">
-<p>Ansible does <strong>not</strong> start migrations. The seeded AAP template <strong>OpenShift Virtualization Migration - Migrate</strong> (<code>playbooks/vmf_migrate.yml</code>) prints <code>source_name</code> and <code>target_name</code> and exits. Do not launch that template expecting disks to move.</p>
+<p>Start each Ready plan in one of these ways:</p>
 </div>
-<div class="paragraph">
-<p>Start each Ready plan in the OpenShift web console (MTV). That is the path that creates the Migration resources and runs the wave.</p>
+<div class="ulist">
+<ul>
+<li>
+<p>OpenShift web console: <strong>Migration</strong> → <strong>Plans for virtualization</strong> → <strong>Start</strong>.</p>
+</li>
+<li>
+<p>AAP template <strong>OpenShift Virtualization Migration - Migrate</strong> (<code>playbooks/vmf_migrate.yml</code>). It runs <code>mtv_migrate</code>, which creates the Migration from the Ready plan. Set <code>mtv_migrate_plan_name</code>, <code>mtv_migrate_plan_namespace</code>, and the Source and Target credentials. Set <code>mtv_migrate_verify_complete: true</code> if the job should wait until the migration finishes.</p>
+</li>
+</ul>
 </div>
 </div>
 </div>
@@ -597,13 +604,29 @@
 </div>
 </div>
 <div class="sect1">
-<h2 id="the-aap-migrate-template"><a class="anchor" href="#the-aap-migrate-template"></a>The AAP Migrate template</h2>
+<h2 id="start-the-plan-from-aap"><a class="anchor" href="#start-the-plan-from-aap"></a>Start the plan from AAP</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>After seed, AAP still has <strong>OpenShift Virtualization Migration - Migrate</strong>. Launching it succeeds and logs the survey values. It does not create a Migration CR, does not call <code>mtv_plans</code>, and does not wait for VMs.</p>
+<p>After seed, AAP has <strong>OpenShift Virtualization Migration - Migrate</strong>. Launch it against a plan that is already <strong>Ready</strong>.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Set <code>source_name</code> and <code>target_name</code> to the inventory host names.</p>
+</li>
+<li>
+<p>Set <code>mtv_migrate_plan_name</code> and <code>mtv_migrate_plan_namespace</code> to the Plan you created.</p>
+</li>
+<li>
+<p>Attach the Source and Target credentials.</p>
+</li>
+<li>
+<p>Set <code>mtv_migrate_verify_complete: true</code> when you want the job to wait until the migration finishes. Leave it unset to create the Migration and return while disks copy.</p>
+</li>
+</ol>
 </div>
 <div class="paragraph">
-<p>Use that template only to confirm seed created it. Use the console steps above to run the wave.</p>
+<p>The job creates the Migration custom resource. It does not create the Plan. Create the Plan first with <a href="prepare-migration-wave.html" class="xref page">Defining a migration wave</a>.</p>
 </div>
 </div>
 </div>
@@ -619,7 +642,7 @@
 <p><strong>Start</strong> missing or disabled — the plan is already running, archived, or not Ready.</p>
 </li>
 <li>
-<p>AAP <strong>Migrate</strong> job is green but nothing moves — expected; start the plan in the console.</p>
+<p>AAP <strong>Migrate</strong> job is green but nothing moves — <code>mtv_migrate_plan_name</code> or <code>mtv_migrate_plan_namespace</code> does not match a Ready plan, or the plan was not Ready when the job ran.</p>
 </li>
 <li>
 <p>Warm plan stays in precopy — <strong>Start</strong> did its job; use <strong>Cutover</strong> when you intend to switch.</p>
