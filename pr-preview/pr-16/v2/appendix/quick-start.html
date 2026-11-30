@@ -143,29 +143,6 @@
       .export-pdf-button:hover {
         background: #f2f2f2;
       }
-      /* Interactive Gate 0 / validate checklists (web only; state in localStorage). */
-      article.doc ul.checklist {
-        list-style: none;
-        padding-left: 0.25rem;
-      }
-      article.doc ul.checklist label.checkbox {
-        align-items: flex-start;
-        cursor: pointer;
-        display: flex;
-        gap: 0.5rem;
-      }
-      article.doc ul.checklist input[type="checkbox"] {
-        cursor: pointer;
-        flex: 0 0 auto;
-        height: 1rem;
-        margin: 0.2rem 0 0;
-        width: 1rem;
-      }
-      article.doc ul.checklist li.is-checked > p,
-      article.doc ul.checklist li.is-checked > label {
-        color: #6a6e73;
-        text-decoration: line-through;
-      }
       /* Keep print/PDF closer to the on-screen article (overrides theme print flattening). */
       @media print {
         html,
@@ -663,7 +640,7 @@
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Guest prep + wave + migrate</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">~60–90 min</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Power off (cold), one-VM plan, start the migration → <strong>Succeeded</strong>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Power off (cold), one-VM plan, MTV <strong>Start</strong> → <strong>Succeeded</strong>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Validate + feedback</p></td>
@@ -728,7 +705,7 @@
 <p><strong>Destination:</strong> OpenShift cluster with OpenShift Virtualization and MTV already installed. Confirm <code>oc whoami --show-server</code> is <strong>that</strong> cluster — not a leftover workshop kubeconfig on your laptop.</p>
 </li>
 <li>
-<p><strong>Automation:</strong> Ansible Automation Platform 2.5+ available (existing or deployed as part of prepare).</p>
+<p><strong>Automation:</strong> Ansible Automation Platform available (existing or deployed as part of prepare). On AAP 2.5+, the controller REST API is under <code>/api/controller/v2/</code> (not <code>/api/v2/</code>).</p>
 </li>
 </ul>
 </div>
@@ -790,42 +767,39 @@
 <h2 id="gate-0-ready-for-migration-factory"><a class="anchor" href="#gate-0-ready-for-migration-factory"></a>Gate 0 — ready for Migration Factory?</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Pass <strong>every</strong> checkbox before you continue. If any item fails, stop, fix it, and re-check. Do not seed to paper over a missing operator. This gate matches <a href="../journey/validate-environment.html" class="xref page">Validate your environment</a>; the commands below are a CLI path to the same checks.</p>
+<p>Pass <strong>every</strong> item before you continue. If any item fails, stop, fix it, and re-check. Do not seed to paper over a missing operator. This gate matches <a href="../journey/validate-environment.html" class="xref page">Validate your environment</a>; the commands below are a CLI path to the same checks.</p>
 </div>
 <div class="sect2">
 <h3 id="checklist"><a class="anchor" href="#checklist"></a>Checklist</h3>
 <div class="paragraph">
-<p>On the web page, mark each item as you complete it. The browser saves these checks until you clear them.</p>
-</div>
-<div class="paragraph">
 <p>Platform (do these first; no inventory file required yet):</p>
 </div>
-<div class="ulist checklist">
-<ul class="checklist">
+<div class="ulist">
+<ul>
 <li>
-<p><i class="fa fa-square-o"></i> <code>oc</code> reaches the <strong>destination</strong> cluster (correct context / API URL)</p>
+<p><code>oc</code> reaches the <strong>destination</strong> cluster (correct context / API URL)</p>
 </li>
 <li>
-<p><i class="fa fa-square-o"></i> OpenShift Virtualization operator Succeeded; VM APIs exist</p>
+<p>OpenShift Virtualization operator Succeeded; VM APIs exist</p>
 </li>
 <li>
-<p><i class="fa fa-square-o"></i> MTV operator Succeeded; <strong>Migration</strong> section appears in the OpenShift console</p>
+<p>MTV operator Succeeded; <strong>Migration</strong> section appears in the OpenShift console</p>
 </li>
 <li>
-<p><i class="fa fa-square-o"></i> If AAP is already installed, you can log in (the URL you will put in the inventory as <code>aap_hostname</code>). If AAP is not installed yet, deploy it first, then complete this check.</p>
+<p>You can log in to AAP (the URL you will put in the inventory as <code>aap_hostname</code>)</p>
 </li>
 <li>
-<p><i class="fa fa-square-o"></i> Execution environment pull works for the Migration Factory EE image (laptop Podman <strong>or</strong> AAP registry credential)</p>
+<p>Execution environment pull works for the Migration Factory EE image (laptop Podman <strong>or</strong> AAP registry credential)</p>
 </li>
 </ul>
 </div>
 <div class="paragraph">
 <p>After <a href="../journey/configure-inventory.html" class="xref page">Building your inventory</a>:</p>
 </div>
-<div class="ulist checklist">
-<ul class="checklist">
+<div class="ulist">
+<ul>
 <li>
-<p><i class="fa fa-square-o"></i> Inventory has the three groups, no leftover <code>changeme</code>, and <code>vm_sources</code> names match hosts</p>
+<p>Inventory has the three groups, no leftover <code>changeme</code>, and <code>vm_sources</code> names match hosts</p>
 </li>
 </ul>
 </div>
@@ -1148,24 +1122,17 @@ mtv_plans_migration_request:
 </div>
 </div>
 <div class="sect2">
-<h3 id="6-start-the-migration"><a class="anchor" href="#6-start-the-migration"></a>6. Start the migration</h3>
+<h3 id="6-start-the-migration-in-mtv"><a class="anchor" href="#6-start-the-migration-in-mtv"></a>6. Start the migration in MTV</h3>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
 <p><a href="../journey/execute-migration.html" class="xref page">Migrating VMs</a></p>
 </li>
 <li>
-<p>Start the Ready plan in either of these ways. Cold finishes in that run (no separate cutover). Warm plans begin precopy; cutover is a later action.</p>
-<div class="olist loweralpha">
-<ol class="loweralpha" type="a">
-<li>
-<p>In the OpenShift console, open the <strong>Ready</strong> plan and click <strong>Start</strong>.</p>
+<p>In the OpenShift console, open the <strong>Ready</strong> plan → <strong>Start</strong>. That creates the Migration CR and copies disks. Cold finishes in the same run (no separate cutover).</p>
 </li>
 <li>
-<p>Or launch <strong>OpenShift Virtualization Migration - MTV Migrate</strong> with <code>source_name</code>, <code>target_name</code>, <code>mtv_migrate_plan_name</code>, and <code>mtv_migrate_plan_namespace</code>. Attach Source + Target credentials. The job creates the Migration from the Ready plan. Set <code>mtv_migrate_verify_complete: true</code> if you want the job to wait until the migration finishes.</p>
-</li>
-</ol>
-</div>
+<p>Optional: launch <strong>OpenShift Virtualization Migration - MTV Migrate</strong> with <code>source_name</code>, <code>target_name</code>, <code>mtv_migrate_plan_name</code>, and <code>mtv_migrate_plan_namespace</code>. Attach Source + Target credentials. Treat console <strong>Start</strong> as the cutover you rely on for this guide; confirm in the job log whether your collection version also creates the Migration CR.</p>
 </li>
 </ol>
 </div>
@@ -1272,31 +1239,31 @@ ping -c 3 &lt;guest-ip&gt;</code></pre>
 <div class="sect1">
 <h2 id="complete-when"><a class="anchor" href="#complete-when"></a>Complete when</h2>
 <div class="sectionbody">
-<div class="ulist checklist">
-<ul class="checklist">
+<div class="ulist">
+<ul>
 <li>
-<p><i class="fa fa-square-o"></i> Gate 0 passed before seed</p>
+<p>Gate 0 passed before seed</p>
 </li>
 <li>
-<p><i class="fa fa-square-o"></i> AAP jobs <strong>Successful</strong> for <strong>MTV Provider</strong>, <strong>MTV Maps</strong>, and <strong>MTV Plans</strong> (visible under <strong>Jobs</strong>)</p>
+<p>AAP jobs <strong>Successful</strong> for <strong>MTV Provider</strong>, <strong>MTV Maps</strong>, and <strong>MTV Plans</strong> (visible under <strong>Jobs</strong>)</p>
 </li>
 <li>
-<p><i class="fa fa-square-o"></i> Migration started from the OpenShift console or from the AAP <strong>MTV Migrate</strong> template</p>
+<p>Plan <strong>Start</strong>ed from the OpenShift console (not the AAP Migrate template)</p>
 </li>
 <li>
-<p><i class="fa fa-square-o"></i> One VMware VM (RHEL or Windows) cold-migrated via MTV + AAP + Migration Factory</p>
+<p>One VMware VM (RHEL or Windows) cold-migrated via MTV + AAP + Migration Factory</p>
 </li>
 <li>
-<p><i class="fa fa-square-o"></i> MTV plan <strong>Succeeded</strong></p>
+<p>MTV plan <strong>Succeeded</strong></p>
 </li>
 <li>
-<p><i class="fa fa-square-o"></i> VM <strong>Running</strong> on OpenShift Virtualization with an IP</p>
+<p>VM <strong>Running</strong> on OpenShift Virtualization with an IP</p>
 </li>
 <li>
-<p><i class="fa fa-square-o"></i> Ping succeeded</p>
+<p>Ping succeeded</p>
 </li>
 <li>
-<p><i class="fa fa-square-o"></i> App check done (your definition), or documented that ping was enough for this sitting</p>
+<p>App check done (your definition), or documented that ping was enough for this sitting</p>
 </li>
 </ul>
 </div>
@@ -1439,10 +1406,10 @@ ping -c 3 &lt;guest-ip&gt;</code></pre>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>Confirm <code>mtv_migrate_plan_name</code> and <code>mtv_migrate_plan_namespace</code> match the Ready plan. Missing values prevent the job from creating the Migration.</p>
+<p>Confirm you already <strong>Start</strong>ed the Ready plan in the OpenShift console (<strong>Migration</strong> → <strong>Plans for virtualization</strong>), or that your collection’s Migrate playbook creates a Migration CR (check the job stdout).</p>
 </li>
 <li>
-<p>Confirm the plan was <strong>Ready</strong> before the job ran.</p>
+<p>If the launch form asks for <code>mtv_migrate_plan_name</code> / <code>mtv_migrate_plan_namespace</code>, set them to the Plan you created; missing vars prevent the job from starting.</p>
 </li>
 <li>
 <p>See <a href="../journey/execute-migration.html" class="xref page">Migrating VMs</a>.</p>
@@ -1513,7 +1480,6 @@ ping -c 3 &lt;guest-ip&gt;</code></pre>
 <script defer src="../../_/js/vendor/highlight.js"></script>
 <script defer src="../../_/js/nav-filter.js"></script>
 <script defer src="../../_/js/export-pdf.js"></script>
-<script defer src="../../_/js/interactive-checklist.js"></script>
 <script src="../../_/js/vendor/lunr.js"></script>
 <script src="../../_/js/search-ui.js" id="search-ui-script" data-site-root-path="../.." data-snippet-length="100" data-stylesheet="../../_/css/search.css"></script>
 <script async src="../../search-index.js"></script>
