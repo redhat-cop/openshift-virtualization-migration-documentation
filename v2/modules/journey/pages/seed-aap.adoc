@@ -8,22 +8,44 @@ When you are done, AAP shows the Migration Factory templates.
 
 The playbook is `vmf_seed_aap` (`aap_seed` role only). It does **not** install AAP. See xref:roles:aap_seed.adoc[aap_seed].
 
-This is the last required laptop run. After it succeeds, use AAP.
+This is the last required laptop (or bastion) run. After it succeeds, use AAP.
 
 == Populate AAP
 
-From the directory that holds your inventory:
+=== AAP 2.5+ authentication
+
+On AAP 2.5 and later (platform gateway), minting a controller token at `/api/v2/tokens/` returns **404**. Prefer an **OAuth token from the gateway** in the inventory (`aap_token`) instead of relying on username/password for seed:
 
 [,shell]
 ----
+curl -sk -u '<user>:<password>' \
+  -H 'Content-Type: application/json' \
+  -d '{"description":"mf-seed","application":null,"scope":"write"}' \
+  "https://<aap_hostname>/api/gateway/v1/tokens/"
+----
+
+Put the returned `token` value on the `migration_aap` group as `aap_token` (and omit `aap_username` / `aap_password` for seed). See xref:configure-inventory.adoc[Building your inventory].
+
+=== Run the seed playbook
+
+From a host that can reach AAP, with Quay credentials available for the EE. The execution environment image includes the v2 collection.
+
+[,shell]
+----
+git clone --branch v2 --depth 1 \
+  https://github.com/redhat-cop/openshift_virtualization_migration.git
+cd openshift_virtualization_migration
+
 ansible-navigator run \
+  playbooks/vmf_seed_aap.yml \
+  -i <inventory> \
   --pp=missing \
   --eei=quay.io/redhat-cop/openshift-virtualization-migration-ee:latest \
   -m stdout \
-  --pae=false \
-  infra.openshift_virtualization_migration.vmf_seed_aap \
-  -i <inventory>
+  --pae=false
 ----
+
+Pull credentials for that EE image are required and are not published in this documentation — see xref:migration-factory-prerequisites.adoc[Migration Factory prerequisites].
 
 The playbook targets `migration_aap`.
 
@@ -32,15 +54,18 @@ After a successful run, AAP has at least:
 * **OpenShift Virtualization Migration - MTV Provider**
 * **OpenShift Virtualization Migration - MTV Maps**
 * **OpenShift Virtualization Migration - MTV Plans**
-* **OpenShift Virtualization Migration - Migrate** — does not start VMs. See xref:execute-migration.adoc[Migrating VMs].
+* **OpenShift Virtualization Migration - MTV Migrate** — does not start VMs. See xref:execute-migration.adoc[Migrating VMs].
 
 Surveys ask for `source_name` and `target_name` (inventory host names).
 
 == If seed fails
 
+* `Failed to get token` / HTTP 404 — use a gateway `aap_token` (AAP 2.5+), not only username/password.
+* `playbook ... vmf_seed_aap could not be found` — run the command from the v2 checkout. The execution environment image includes the v2 collection.
 * `changeme` still in the inventory — fix xref:configure-inventory.adoc[Building your inventory] and run the **same** playbook.
 * MTV missing — xref:confirm-openshift-ready.adoc[OpenShift], not a different seed command.
 * AAP not reachable — xref:setup-aap-yourself.adoc[Ansible Automation Platform]; seed does not deploy the operator.
+* EE pull unauthorized — pull credentials are required and are not published in this documentation; set `aap_execution_environment_*` on `migration_aap`.
 
 == When you are done
 
