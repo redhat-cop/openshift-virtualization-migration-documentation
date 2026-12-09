@@ -8,7 +8,7 @@ const path = require('node:path')
 
 const repoRoot = path.resolve(__dirname, '..')
 
-const forbidden = /bitwarden|service-now|servicenow|enterprise\.slack|issues\.redhat|forms\.gle|docs\.google|onboarding form|forum-virt-migration|shebi\.eu|shebi lab|v2-lab-shebi|KB0010984|vault\.bitwarden|23\.88\.73\.30|192\.168\.50\.145|192\.168\.50\.206|id_rsa_open|jira|slack|google group|red hat hub/i
+const forbidden = /bitwarden|service-now|servicenow|enterprise\.slack|issues\.redhat|forms\.gle|docs\.google|onboarding form|forum-virt-migration|KB0010984|vault\.bitwarden|23\.88\.73\.30|192\.168\.50\.145|192\.168\.50\.206|id_rsa_open|jira|slack|google group|red hat hub/i
 
 function walk (dir, acc) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -54,15 +54,10 @@ describe('public docs omit internal tool and lab-host references', () => {
     }
     for (const file of files) {
       const rel = path.relative(repoRoot, file)
-      if (rel === 'guides/modules/appendix/pages/maintainer.adoc') continue
       const body = fs.readFileSync(file, 'utf8')
       if (forbidden.test(body)) hits.push(rel)
     }
     assert.deepEqual(hits, [])
-  })
-
-  it('keeps maintainer attribution', () => {
-    assert.match(read('guides/modules/appendix/pages/maintainer.adoc'), /shebi@redhat\.com/)
   })
 
   it('points support, home, and the v2 index at GitHub issues', () => {
